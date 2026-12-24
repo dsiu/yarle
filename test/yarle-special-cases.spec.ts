@@ -2479,6 +2479,23 @@ dateFormat: undefined,
     assert.ok(md.includes('i ~~plain strike~~ j'), `<s> changed:\n${md}`);
   });
 
+  it('keeps the label of a link that is not a web address', async () => {
+    const options: YarleOptions = {
+      enexSources: [ `${testDataFolder}test-nonweb-link-labels.enex` ],
+      outputDir: 'out',
+      outputFormat: OutputFormat.PortableMD,
+    };
+    await yarle.dropTheRope(options);
+    const md = fs.readFileSync(`${__dirname}/../out/notes/test-nonweb-link-labels/nonweb link labels.md`, 'utf8');
+
+    // the label was cleaned as a file name: an image in it became `!photo.gif(.__resources_…)`
+    assert.ok(md.includes('a [![unknown_filename.gif](./_resources/nonweb_link_labels.resources/unknown_filename.gif)](#) b'), `attachment:\n${md}`);
+    assert.ok(md.includes('c [![pic.png](http://example.com/a/pic.png)](native://preview/1) d'), `web image:\n${md}`);
+    assert.ok(md.includes('e [5th, at 9:49 pm?](#comment-1) f'), `text label:\n${md}`);
+    // a link to another note is named after its file, as before
+    assert.ok(md.includes('g [Other_ note]('), `note link:\n${md}`);
+  });
+
   it('escapes a dollar sign that would open or close TeX maths, and only that one', async () => {
     const options: YarleOptions = {
       enexSources: [ `${testDataFolder}test-math-dollars.enex` ],

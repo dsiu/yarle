@@ -131,10 +131,14 @@ const linkReplacement = (content: any, node: any): string => {
             return `${mdKeyword}[${displayName}](${mdLinkTarget(`${linkedNoteId}${extension}`)})`;
         }
 
+        // Not a link to a note (`#`, `native:`, `ulysses:`), so its label is not a file name: cleaned
+        // as one, an image in it became `!photo.jpeg(.__resources_…)`.
+        const label = yarleOptions.outputFormat === OutputFormat.PortableMD ? token['text'] : displayName;
+
         return (isHeptaOrObsidianOutput())
         ? `${mdKeyword}[[${realValue}${renderedObsidianDisplayName}]]`
         : (isStandardMdFamily())
-            ? `${mdKeyword}[${displayName}](${mdLinkTarget(realValue)})`
+            ? `${mdKeyword}[${label}](${mdLinkTarget(realValue)})`
             : `${mdKeyword}[[${realValue}]]`;
 };
 
